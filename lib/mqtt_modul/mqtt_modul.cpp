@@ -3,6 +3,8 @@
 #include <WiFi.h>
 #include <PubSubClient.h>
 
+
+
 // ── externe variabler ─────────────────────────────────────────────────────────
 volatile bool system_aktiv = true;
 volatile uint8_t lidar_modus = 0;
@@ -95,7 +97,7 @@ void mqtt_loop() {
 void mqtt_send_lat_int(float verdi) {
     if (!mqttClient.connected()) return;
 
-    String payload = String(verdi, 2);
+    String payload = String(verdi, 6);
 
     mqttClient.publish(MQTT_TOPIC_PUB_LAT, payload.c_str());
     Serial.print("LAT: ");
@@ -104,12 +106,26 @@ void mqtt_send_lat_int(float verdi) {
 void mqtt_send_lon_int(float verdi) {
     if (!mqttClient.connected()) return;
 
-    String payload = String(verdi, 2);
+    String payload = String(verdi, 6);
 
     mqttClient.publish(MQTT_TOPIC_PUB_LON, payload.c_str());
     Serial.print("LON: ");
     Serial.println(payload);
 }
+
+void mqtt_send_koordinater(float lat, float lon) {
+    if (!mqttClient.connected()) return;
+
+    String payload = "{";
+    payload += "\"lat\": " + String(lat, 6) + ",";
+    payload += "\"lon\": " + String(lon, 6);
+    payload += "}";
+
+    mqttClient.publish(MQTT_TOPIC_PUB_KOORDINATER, payload.c_str());
+    Serial.print("Koordinater: ");
+    Serial.println(payload);
+}
+
 void mqtt_send_hastighet_int(float verdi) {
     if (!mqttClient.connected()) return;
 

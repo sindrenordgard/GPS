@@ -12,6 +12,7 @@
 //__ MQTT Topics ───────────────────────────────────────────────────────────────
 #define MQTT_TOPIC_PUB_LAT  "nr2/lat"
 #define MQTT_TOPIC_PUB_LON  "nr2/lon"
+#define MQTT_TOPIC_PUB_KOORDINATER "nr2/koordinater"
 #define MQTT_TOPIC_PUB_HASTIGHET "nr2/hastighet"
 
 // ── Hardware ──────────────────────────────────────────────────────────────────

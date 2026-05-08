@@ -13,6 +13,20 @@ uint32_t timer = 0;
 float speedBuffer[5] = {0, 0, 0, 0, 0};
 int speedIndex = 0;
 
+
+float nmeaTilDesimal(float nmeaVerdi, char retning) {
+  int grader = (int)(nmeaVerdi / 100);
+  float minutter = nmeaVerdi - (grader * 100);
+
+  float desimal = grader + (minutter / 60.0);
+
+  if (retning == 'S' || retning == 'W') {
+    desimal = -desimal;
+  }
+
+  return desimal;
+}
+
 void setup() {
   Serial.begin(115200);
   delay(2000);
@@ -27,9 +41,12 @@ void setup() {
   GPS.sendCommand(PMTK_SET_NMEA_UPDATE_5HZ);
 
   delay(1000);
+
+  mqtt_init();
 }
 
 void loop() {
+  mqtt_loop();
   char c = GPS.read();
 
   if (GPS.newNMEAreceived()) {
@@ -38,26 +55,16 @@ void loop() {
     }
   }
 
-  if (millis() - timer > 200) {
+  if (millis() - timer > 1000) {
     timer = millis();
 
     if (GPS.fix) {
-      int latDeg = (int)(GPS.latitude / 100);
-      float latMin = GPS.latitude - (latDeg * 100);
 
-      int lonDeg = (int)(GPS.longitude / 100);
-      float lonMin = GPS.longitude - (lonDeg * 100);
+      float latDesimal = nmeaTilDesimal(GPS.latitude, GPS.lat);
+      float lonDesimal = nmeaTilDesimal(GPS.longitude, GPS.lon);
 
-      Serial.print("Breddegrad og Lengdegrad: ");
-      Serial.print(latDeg);
-      Serial.print(" ");
-      Serial.print(latMin, 6);
-      Serial.print(GPS.lat);
-      Serial.print(" ");
-      Serial.print(lonDeg);
-      Serial.print(" ");
-      Serial.print(lonMin, 6);
-      Serial.println(GPS.lon);
+      mqtt_send_koordinater(latDesimal, lonDesimal);
+
 
       float kmh = GPS.speed * 1.852;
 
@@ -70,12 +77,7 @@ void loop() {
       }
       speedAvg /= 5.0;
 
-      Serial.print("Hastighet: ");
-      Serial.print(speedAvg, 1);
-      Serial.println(" km/t");
-
-      Serial.print("Satellitter: ");
-      Serial.println(GPS.satellites);
+      mqtt_send_hastighet_int(speedAvg);
     } else {
       Serial.println("Finner ikke GPS-fix");
     }

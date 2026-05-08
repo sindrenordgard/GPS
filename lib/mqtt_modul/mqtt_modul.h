@@ -25,3 +25,4 @@ void mqtt_send_hastighet_int(float verdi);
 
 void mqtt_send_lat_int(float verdi);
 void mqtt_send_lon_int(float verdi);
+void mqtt_send_koordinater(float lat, float lon);
